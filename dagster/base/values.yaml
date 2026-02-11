@@ -1,0 +1,47 @@
+# Dagster Helm values — optimized for Minikube
+# Chart: dagster/dagster v1.12.14
+
+dagsterWebserver:
+  replicaCount: 1
+  resources:
+    limits:
+      cpu: "500m"
+      memory: "512Mi"
+    requests:
+      cpu: "100m"
+      memory: "128Mi"
+
+dagsterDaemon:
+  resources:
+    limits:
+      cpu: "500m"
+      memory: "512Mi"
+    requests:
+      cpu: "100m"
+      memory: "128Mi"
+
+# Use K8s run launcher (suited for Minikube)
+runLauncher:
+  type: K8sRunLauncher
+  config:
+    k8sRunLauncher:
+      resources:
+        limits:
+          cpu: "1"
+          memory: "1Gi"
+        requests:
+          cpu: "250m"
+          memory: "256Mi"
+
+# Internal PostgreSQL
+postgresql:
+  enabled: true
+  postgresqlPassword: "dagster"
+  persistence:
+    size: 5Gi
+
+# Disable example user code — we will add our own later
+dagster-user-deployments:
+  enabled: true
+  enableSubchart: true
+  deployments: []

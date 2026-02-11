@@ -1,0 +1,62 @@
+# Airbyte Helm values — optimized for Minikube
+# Chart: airbyte/airbyte v1.9.2
+
+global:
+  edition: "community"
+  serviceAccountName: "airbyte-admin"
+  auth:
+    enabled: false
+  database:
+    type: "internal"
+  storage:
+    type: minio
+  jobs:
+    resources:
+      limits:
+        cpu: "1"
+        memory: "1Gi"
+      requests:
+        cpu: "250m"
+        memory: "256Mi"
+
+# -- Webapp
+webapp:
+  replicaCount: 1
+  resources:
+    limits:
+      cpu: "500m"
+      memory: "512Mi"
+    requests:
+      cpu: "100m"
+      memory: "128Mi"
+
+# -- Server
+server:
+  replicaCount: 1
+  resources:
+    limits:
+      cpu: "500m"
+      memory: "1Gi"
+    requests:
+      cpu: "100m"
+      memory: "256Mi"
+
+# -- Worker
+worker:
+  replicaCount: 1
+  resources:
+    limits:
+      cpu: "1"
+      memory: "1Gi"
+    requests:
+      cpu: "250m"
+      memory: "256Mi"
+
+# -- Internal Minio (object storage)
+minio:
+  storage:
+    volumeClaimValue: 5Gi
+
+# -- Internal Postgres
+postgresql:
+  enabled: true

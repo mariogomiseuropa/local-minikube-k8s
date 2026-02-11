@@ -3,7 +3,7 @@
 # Stack: ArgoCD + Airbyte + Dagster
 # =============================================================================
 
-.PHONY: help minikube-start minikube-stop minikube-delete \
+.PHONY: help minikube-start minikube-stop minikube-delete fix-arm64 \
         argocd-install argocd-password argocd-ui \
         airbyte-install airbyte-ui \
         dagster-install dagster-ui \
@@ -28,6 +28,11 @@ minikube-delete: ## Delete Minikube cluster
 
 minikube-status: ## Show Minikube status
 	minikube status
+
+fix-arm64: ## Fix amd64 emulation on Apple Silicon (required for Dagster)
+	docker run --rm --privileged tonistiigi/binfmt --install amd64
+	minikube ssh -- "docker run --rm --privileged tonistiigi/binfmt --install amd64"
+	@echo "✅ QEMU amd64 emulation enabled"
 
 # =============================================================================
 # ArgoCD
@@ -63,7 +68,7 @@ airbyte-install: ## Install Airbyte via Helm
 
 airbyte-ui: ## Open Airbyte UI (port-forward on 8000)
 	@echo "Airbyte UI available at http://localhost:8000"
-	kubectl port-forward svc/airbyte-webapp -n airbyte 8000:80
+	kubectl port-forward svc/airbyte-airbyte-server-svc -n airbyte 8000:8001
 
 # =============================================================================
 # Dagster
@@ -80,7 +85,7 @@ dagster-install: ## Install Dagster via Helm
 
 dagster-ui: ## Open Dagster UI (port-forward on 3000)
 	@echo "Dagster UI available at http://localhost:3000"
-	kubectl port-forward svc/dagster-webserver -n dagster 3000:80
+	kubectl port-forward svc/dagster-dagster-webserver -n dagster 3000:80
 
 # =============================================================================
 # All-in-one
